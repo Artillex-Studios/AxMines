@@ -108,6 +108,26 @@ class MineRewardEditor(val mine: Mine, val player: Player, val map: MutableMap<S
             Blocks(mine, player, map).open()
         })
 
+        gui.addItem(GuiItem(
+            ItemBuilder.create(Material.STONE_PICKAXE).setName("<color:#00AAFF>Prevent drops").setLore(
+                listOf(
+                    "",
+                    "<gray>> When this is enabled, no drops will be given from mining the blocks themselves.",
+                    "",
+                    "<gray>> <color:#00AAFF>Current value: <white><value>",
+                    "",
+                    "<color:#00AAFF>Click to toggle!",
+                ), Placeholder.unparsed("value", map["prevent-drops"]?.toString() ?: "false")
+            ).get()
+        ) {
+            map["prevent-drops"] = !(map["prevent-drops"]?.toString()?.toBoolean() ?: false)
+            mine.config.RANDOM_REWARDS.add(map)
+            mine.config.config.set("random-rewards", mine.config.RANDOM_REWARDS)
+            mine.config.config.save()
+
+            open();
+        })
+
         gui.open(player)
     }
 

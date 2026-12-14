@@ -11,7 +11,6 @@ import com.artillexstudios.axmines.mines.Mines
 import com.artillexstudios.axmines.mines.editor.MinesEditor
 import com.artillexstudios.axmines.selection.SelectionWand
 import com.artillexstudios.axmines.utils.FileUtils
-import java.util.Locale
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -19,6 +18,7 @@ import revxrsal.commands.annotation.Command
 import revxrsal.commands.annotation.DefaultFor
 import revxrsal.commands.annotation.Subcommand
 import revxrsal.commands.bukkit.annotation.CommandPermission
+import java.util.*
 
 @Command("mines", "mine", "axmines")
 class AxMinesCommand {
@@ -44,6 +44,7 @@ class AxMinesCommand {
     @CommandPermission("axmines.command.delete")
     fun delete(sender: CommandSender, mine: Mine) {
         Mines.unregister(mine)
+        FileUtils.PLUGIN_DIRECTORY.resolve("mines/${mine.file.name}").toFile().delete()
     }
 
     @Subcommand("list")

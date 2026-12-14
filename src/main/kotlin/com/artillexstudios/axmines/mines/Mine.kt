@@ -6,6 +6,7 @@ import com.artillexstudios.axapi.serializers.Serializers
 import com.artillexstudios.axapi.utils.ActionBar
 import com.artillexstudios.axapi.utils.ItemBuilder
 import com.artillexstudios.axapi.utils.StringUtils
+import com.artillexstudios.axapi.utils.Version
 import com.artillexstudios.axmines.config.impl.Config
 import com.artillexstudios.axmines.config.impl.MineConfig
 import com.artillexstudios.axmines.mines.setter.BlockSetter
@@ -15,6 +16,7 @@ import com.artillexstudios.axmines.mines.setter.ItemsAdderBukkitBlockSetter
 import com.artillexstudios.axmines.mines.setter.ItemsAdderFastBlockSetter
 import com.artillexstudios.axmines.mines.setter.OraxenBukkitBlockSetter
 import com.artillexstudios.axmines.mines.setter.OraxenFastBlockSetter
+import com.artillexstudios.axmines.mines.setter.ParallelBlockSetter
 import com.artillexstudios.axmines.utils.TimeUtils
 import java.io.File
 import java.util.Locale
@@ -68,7 +70,7 @@ class Mine(val file: File, reset: Boolean = true) {
         tick++
         actionBarTick++
 
-        if (tick >= config.RESET_TICKS) {
+        if (tick >= config.RESET_TICKS && config.RESET_TICKS != 0L) {
             reset()
             tick = 0
         }
@@ -281,8 +283,9 @@ class Mine(val file: File, reset: Boolean = true) {
         return list
     }
 
-    fun reload(reset: Boolean = true) {
+    fun reload(reset0: Boolean = true) {
         config.reload()
+        val reset: Boolean = reset0 && config.RESET_ON_RELOAD
         val corner1 = Serializers.LOCATION.deserialize(config.SELECTION_CORNER_1)
         val corner2 = Serializers.LOCATION.deserialize(config.SELECTION_CORNER_2)
         if (corner1.world == null) {
@@ -420,8 +423,13 @@ class Mine(val file: File, reset: Boolean = true) {
 
             val distribution = EnumeratedDistribution(list)
 
+            val parallel = when (Version.getServerVersion().isNewerThanOrEqualTo(Version.v1_21_7)) {
+                true -> ParallelBlockSetter(cuboid.world, distribution)
+                false -> FastBlockSetter(cuboid.world, distribution)
+            }
             placer = when (config.SETTER.lowercase(Locale.ENGLISH)) {
-                "parallel", "fast" -> FastBlockSetter(cuboid.world, distribution)
+                "parallel" -> parallel
+                "fast" -> FastBlockSetter(cuboid.world, distribution)
                 else -> BukkitBlockSetter(cuboid.world, distribution)
             }
         }

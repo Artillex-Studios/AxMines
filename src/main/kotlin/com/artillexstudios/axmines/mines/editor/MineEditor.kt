@@ -113,6 +113,7 @@ class MineEditor(val mine: Mine, val player: Player) {
                 listOf(
                     "",
                     "<gray>> <color:#00AAFF>Current value: <white><value> ticks <gray>(<time> formatted)",
+                    "Set to 0 to disable.",
                     "",
                     "<gray>20 ticks = 1 second",
                     "",
@@ -132,6 +133,52 @@ class MineEditor(val mine: Mine, val player: Player) {
                     "<color:#00FF00>Left click to increase! (Shift for +10)",
                     "<color:#FF0000>Right click to decrease! (Shift for -10)"
                 ), Placeholder.unparsed("value", mine.config.RESET_PERCENT.toString())
+            )
+            .get()
+
+        val resetOnReload = ItemBuilder.create(ItemStack(Material.OAK_BUTTON))
+            .setName("<color:#00AAFF><bold>Reset on reload")
+            .setLore(
+                listOf(
+                    "",
+                    "<gray>> <color:#00AAFF>Current value: <white><value>",
+                    "",
+                    "<color:#00AAFF>Click to toggle!"
+                ), Placeholder.unparsed("value", mine.config.RESET_ON_RELOAD.toString())
+            )
+            .get()
+
+        val setter = ItemBuilder.create(ItemStack(Material.DIAMOND_AXE))
+            .setName("<color:#00AAFF><bold>Block setter")
+            .setLore(
+                listOf(
+                    "This changes how the plugin resets the mine.",
+                    "The options are:",
+                    "Fast - The basic setter, use this for basic fast resets.",
+                    "Parallel- The fastest setter, if this doesn't work, you should use Fast.",
+                    "Bukkit - Uses the Bukkit API to set blocks. This is the slowest but most reliable.",
+                    "",
+                    "<gray>> <color:#00AAFF>Current value: <white><value>",
+                    "",
+                    "<color:#00AAFF>Click to toggle!"
+                ), Placeholder.unparsed("value", mine.config.SETTER.toString())
+            )
+            .get()
+
+        val timerFormat = ItemBuilder.create(ItemStack(Material.CLOCK))
+            .setName("<color:#00AAFF><bold>Timer format")
+            .setLore(
+                listOf(
+                    "This changes what the timer format of the mine is.",
+                    "The options are:",
+                    "1 -> HH:MM:SS, for example 01:25:35",
+                    "2 -> short format, for example 20m",
+                    "3 -> text format, for example 01h 25m 35s",
+                    "",
+                    "<gray>> <color:#00AAFF>Current value: <white><value>",
+                    "",
+                    "<color:#00AAFF>Click to toggle!"
+                ), Placeholder.unparsed("value", mine.config.TIMER_FORMAT.toString())
             )
             .get()
 
@@ -269,6 +316,35 @@ class MineEditor(val mine: Mine, val player: Player) {
             }
 
             mine.config.config.set("reset.percent", mine.config.RESET_PERCENT)
+
+            open()
+        })
+
+        gui.addItem(GuiItem(resetOnReload) { _ ->
+            mine.config.RESET_ON_RELOAD = !mine.config.RESET_ON_RELOAD
+            mine.config.config.set("reset-on-reload", mine.config.RESET_ON_RELOAD)
+
+            open()
+        })
+
+        gui.addItem(GuiItem(timerFormat) { _ ->
+            mine.config.TIMER_FORMAT = when (mine.config.TIMER_FORMAT) {
+                1 -> 2
+                2 -> 3
+                else -> 1
+            }
+            mine.config.config.set("timer-format", mine.config.TIMER_FORMAT)
+
+            open()
+        })
+
+        gui.addItem(GuiItem(setter) { _ ->
+            mine.config.SETTER = when (mine.config.SETTER) {
+                "fast" -> "parallel"
+                "parallel" -> "bukkit"
+                else -> "fast"
+            }
+            mine.config.config.set("setter", mine.config.SETTER)
 
             open()
         })

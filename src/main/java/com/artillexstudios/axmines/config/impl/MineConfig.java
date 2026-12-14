@@ -30,6 +30,7 @@ public class MineConfig extends Messages {
     public int BROADCAST_RESET = -1;
 
     @Key("reset.ticks")
+    @Comment("Set to 0 to disable resets based on ticks")
     public long RESET_TICKS = 12000;
 
     @Key("reset.percent")
@@ -48,12 +49,16 @@ public class MineConfig extends Messages {
     public int ACTION_BAR_RANGE = 10;
 
     @Key("timer-format")
-    @Comment({"The format of the time placeholder", "1 -> HH:MM:SS, for example 01:25:35", "2 -> short format, for example 20m", "3 - text format, for example 01h 25m 35s"})
+    @Comment({"The format of the time placeholder", "1 -> HH:MM:SS, for example 01:25:35", "2 -> short format, for example 20m", "3 -> text format, for example 01h 25m 35s"})
     public int TIMER_FORMAT = 2;
 
     @Key("setter")
     @Comment({"What blocksetter should we use to set the blocks?", "Options:", "parallel - Best performance, does not lag the server thread. Sometimes can be a little bit inaccurate - CURRENTLY NOT AVAILABLE", "fast - Sets the blocks on the main thread using faster methods", "bukkit - Uses the Bukkit API to set the blocks. This is the slowest out of all the setters", "", "If you are having issues with blocks not being set correctly, we suggest using bukkit."})
     public String SETTER = "fast";
+
+    @Key("reset-on-reload")
+    @Comment({"If the mine should reset when the plugin is reloaded."})
+    public boolean RESET_ON_RELOAD = true;
 
     public MineConfig(String fileName) {
         super(fileName);
