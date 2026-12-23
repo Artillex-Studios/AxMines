@@ -120,6 +120,7 @@ class MineRewardEditor(val mine: Mine, val player: Player, val map: MutableMap<S
                 ), Placeholder.unparsed("value", map["prevent-drops"]?.toString() ?: "false")
             ).get()
         ) {
+            mine.config.RANDOM_REWARDS.remove(map)
             map["prevent-drops"] = !(map["prevent-drops"]?.toString()?.toBoolean() ?: false)
             mine.config.RANDOM_REWARDS.add(map)
             mine.config.config.set("random-rewards", mine.config.RANDOM_REWARDS)
